@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- A canvas app in miniature: a grid drawn on a canvas, with no element per cell. A click records the cell it hit,
+     as a spreadsheet would select it; the point-target check reads window.hits. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Grid</title>
+    <style>
+      body { margin: 0; font: 14px sans-serif; }
+      #grid { position: absolute; left: 60px; top: 80px; border: 1px solid #888; }
+    </style>
+  </head>
+  <body>
+    <h1 style="margin: 16px 60px; font-size: 20px">Budget grid</h1>
+    <canvas id="grid" width="600" height="300"></canvas>
+    <script>
+      const canvas = document.getElementById('grid');
+      const g = canvas.getContext('2d');
+      const W = 100, H = 30;
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) {
+        g.strokeStyle = '#ccc';
+        g.strokeRect(c * W, r * H, W, H);
+        g.fillText(`${String.fromCharCode(65 + c)}${r + 1}`, c * W + 6, r * H + 19);
+      }
+      window.hits = [];
+      canvas.addEventListener('click', e => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        window.hits.push({ x, y, cell: `${String.fromCharCode(65 + Math.floor(x / W))}${Math.floor(y / H) + 1}`, trusted: e.isTrusted });
+      });
+    </script>
+  </body>
+</html>

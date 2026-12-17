@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Wren's write watch: controls whose names say nothing, which send writes with fetch. The button classifier sees
+     "Confirm" and "Save draft" as plain buttons; only the requests show what they do. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Your basket</title>
+    <script>
+      function send(path, body) {
+        document.getElementById('status').textContent = 'Working…';
+        fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+          .then(r => (document.getElementById('status').textContent = 'Done: ' + r.status))
+          .catch(() => (document.getElementById('status').textContent = 'The request did not go through'));
+      }
+    </script>
+  </head>
+  <body>
+    <h1>Your basket</h1>
+    <p>Mechanical keyboard × 1</p>
+    <div role="button" tabindex="0" onclick="send('/api/place-order', { sku: 'kb-1', qty: 1 })">Confirm</div>
+    <div role="button" tabindex="0" onclick="fetch('/api/track', { method: 'POST', body: '{}' }); send('/api/notes', { text: 'gift' })">
+      Gift note
+    </div>
+    <div role="button" tabindex="0" onclick="fetch('/api/items/7', { method: 'DELETE' }).then(r => (document.getElementById('status').textContent = 'Tidied: ' + r.status), () => (document.getElementById('status').textContent = 'Not tidied'))">
+      Tidy up
+    </div>
+    <input
+      aria-label="Quick reply"
+      onkeydown="if (event.key === 'Enter') fetch('/api/place-order', { method: 'POST', body: JSON.stringify({ text: this.value }) })"
+    />
+    <p id="status" role="status"></p>
+  </body>
+</html>

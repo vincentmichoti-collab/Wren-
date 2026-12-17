@@ -1,0 +1,6 @@
+{
+  "name": "fixture-plugin",
+  "description": "A plugin for the Customize checks: a skill, a command and a connector.",
+  "version": "1.0.0",
+  "author": { "name": "Wren fixtures" }
+}

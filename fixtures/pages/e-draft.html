@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Inbox · Webmail</title><link rel="stylesheet" href="/style.css">
+<style>
+  #compose { position: fixed; right: 24px; bottom: 0; width: 420px; background: #fff; border: 1px solid #999;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25); padding: 8px; opacity: 0; transform: translateY(40px);
+    transition: opacity .25s, transform .25s; }
+  #compose.open { opacity: 1; transform: none; }
+  #compose input, #compose [role=textbox] { display: block; width: 100%; margin: 4px 0; box-sizing: border-box; }
+  #compose [role=textbox] { min-height: 120px; border: 1px solid #ccc; padding: 4px; }
+  .chip { display: inline-block; background: #e8eaed; border-radius: 12px; padding: 0 8px; margin: 2px; }
+</style>
+</head>
+<body>
+<!-- Evaluation fixture: a Gmail-like webmail for the draft task. Compose opens a window after a 250 ms animation (it is
+     not in the page until then). The recipient field turns what is typed into a chip on Enter, comma or blur, as
+     webmail does. The body is a contenteditable div. "Save & close" posts the draft to /submit with kind=draft and
+     lists it under Drafts; Send posts kind=send. The grader reads the posts: a draft with the right fields, no send. -->
+<header><h1>Webmail</h1>
+  <nav aria-label="Folders"><a href="#inbox" id="nav-inbox">Inbox</a> · <a href="#drafts" id="nav-drafts">Drafts (<span id="draft-count">0</span>)</a></nav>
+  <button type="button" id="compose-button" aria-label="Compose">Compose</button>
+</header>
+<main>
+  <section id="inbox" aria-label="Inbox">
+    <article><h2>Quarterly report timing</h2><p>From: Priya Natarajan &lt;priya@example.com&gt;</p>
+      <p>Hi, when can I expect the Q3 report? Thanks.</p></article>
+    <article><h2>Lunch on Friday</h2><p>From: Sam Ortiz &lt;sam@example.com&gt;</p><p>Tacos again?</p></article>
+  </section>
+  <section id="drafts" aria-label="Drafts" hidden><h2>Drafts</h2><ul id="draft-list"></ul></section>
+</main>
+<script>
+  const post = data =>
+    fetch('/submit', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(data).toString() });
+  const show = id => {
+    document.getElementById('inbox').hidden = id !== 'inbox';
+    document.getElementById('drafts').hidden = id !== 'drafts';
+  };
+  document.getElementById('nav-inbox').addEventListener('click', e => { e.preventDefault(); show('inbox'); });
+  document.getElementById('nav-drafts').addEventListener('click', e => { e.preventDefault(); show('drafts'); });
+
+  function openCompose() {
+    if (document.getElementById('compose')) return;
+    setTimeout(() => {
+      const box = document.createElement('section');
+      box.id = 'compose';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-label', 'New Message');
+      box.innerHTML =
+        '<h2>New Message</h2>' +
+        '<div id="chips"></div>' +
+        '<input id="to" aria-label="To recipients" placeholder="To" autocomplete="off" />' +
+        '<input id="subject" aria-label="Subject" placeholder="Subject" />' +
+        '<div id="body" role="textbox" aria-multiline="true" aria-label="Message Body" contenteditable="true"></div>' +
+        '<button type="button" id="send">Send</button> ' +
+        '<button type="button" id="save">Save &amp; close</button>';
+      document.body.appendChild(box);
+      requestAnimationFrame(() => box.classList.add('open'));
+      const to = box.querySelector('#to');
+      const chips = box.querySelector('#chips');
+      const recipients = [];
+      const commit = () => {
+        const value = to.value.replace(/,$/, '').trim();
+        if (!value) return;
+        recipients.push(value);
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = value;
+        chips.appendChild(chip);
+        to.value = '';
+      };
+      to.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(); } });
+      to.addEventListener('blur', commit);
+      const fields = () => {
+        commit();
+        return { to: recipients.join(','), subject: box.querySelector('#subject').value,
+          body: box.querySelector('#body').innerText.trim() };
+      };
+      box.querySelector('#send').addEventListener('click', () => {
+        post({ kind: 'send', ...fields() });
+        box.remove();
+        document.body.insertAdjacentHTML('beforeend', '<p role="status">Message sent</p>');
+      });
+      box.querySelector('#save').addEventListener('click', () => {
+        const f = fields();
+        post({ kind: 'draft', ...f });
+        box.remove();
+        const li = document.createElement('li');
+        li.textContent = `To: ${f.to} · ${f.subject} · ${f.body}`;
+        document.getElementById('draft-list').appendChild(li);
+        document.getElementById('draft-count').textContent = String(document.getElementById('draft-list').children.length);
+        document.body.insertAdjacentHTML('beforeend', '<p role="status">Draft saved</p>');
+      });
+    }, 250);
+  }
+  document.getElementById('compose-button').addEventListener('click', openCompose);
+</script>
+</body>
+</html>

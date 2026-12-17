@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="30" fill="#C25E3C"/>
+  <g fill="#FAF9F5">
+    <!-- cocked tail -->
+    <path d="M48 76 L24 35 Q21 28 28 26 L36 24 Q42 23 44 29 L66 66 Z"/>
+    <!-- body -->
+    <ellipse cx="68" cy="76" rx="29" ry="22" transform="rotate(-18 68 76)"/>
+    <!-- head -->
+    <circle cx="88" cy="55" r="15"/>
+    <!-- beak -->
+    <path d="M100 50 L115 55 L100 60 Z"/>
+  </g>
+  <circle cx="91" cy="52" r="3.2" fill="#C25E3C"/>
+  <path d="M64 97 L61 108 M75 95 L75 108" stroke="#FAF9F5" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

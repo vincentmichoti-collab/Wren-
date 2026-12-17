@@ -1,0 +1,160 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/jetbrains-mono';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The theme: warm neutrals with one clay accent, after the Claude apps' look. Ivory canvas and white cards in light;
+ * warm charcoal in dark. Text colours meet WCAG AA on the canvas, the surfaces and the cards. Inter for the interface,
+ * Source Serif 4 for answers and headings, JetBrains Mono for code, all bundled (SIL OFL).
+ */
+:root {
+  --nb-canvas: 250 249 245;
+  --nb-bg: 255 255 255;
+  --nb-fg: 20 20 19;
+  --nb-muted: 107 105 98;
+  --nb-border: 224 221 211;
+  --nb-surface: 240 238 230;
+  --nb-accent: 194 94 60;
+  --nb-accent-strong: 168 78 46;
+  --nb-sky: 217 119 87;
+  --nb-link: 168 78 46;
+  --nb-auto: 180 83 9;
+  --nb-shadow: 60 48 30;
+  color-scheme: light;
+}
+
+.dark {
+  --nb-canvas: 31 30 29;
+  --nb-bg: 38 38 36;
+  --nb-fg: 245 244 239;
+  --nb-muted: 166 164 155;
+  --nb-border: 62 61 57;
+  --nb-surface: 48 48 46;
+  --nb-accent: 217 119 87;
+  --nb-accent-strong: 230 140 110;
+  --nb-sky: 217 119 87;
+  --nb-link: 232 150 120;
+  --nb-auto: 251 191 36;
+  --nb-shadow: 0 0 0;
+  color-scheme: dark;
+}
+
+html,
+body,
+#app-container {
+  height: 100%;
+}
+
+body {
+  @apply bg-nb-canvas font-sans text-sm leading-normal text-nb-fg antialiased;
+}
+
+/* Checkboxes, radios and sliders in the brand's blue. */
+input,
+progress {
+  accent-color: rgb(var(--nb-accent));
+}
+
+h1,
+h2,
+h3 {
+  @apply tracking-tight;
+}
+
+::selection {
+  @apply bg-nb-sky/30;
+}
+
+/* Plain canvas everywhere: the welcome and microphone pages, the panel's new-chat page and the settings page. */
+.nb-wave,
+.nb-start,
+.nb-field {
+  background: rgb(var(--nb-canvas));
+}
+
+/* Thin, quiet scrollbars in the narrow panel. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--nb-border)) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* An answer in the transcript: the system's serif at reading size. Code stays monospaced. */
+.nb-answer {
+  @apply font-serif text-[15.5px] leading-[1.55];
+}
+
+.nb-markdown {
+  @apply break-words leading-relaxed;
+}
+.nb-answer .nb-markdown {
+  @apply leading-[inherit];
+}
+.nb-markdown > * + * {
+  @apply mt-2;
+}
+.nb-answer .nb-markdown > * + * {
+  @apply mt-2.5;
+}
+.nb-markdown h1,
+.nb-markdown h2,
+.nb-markdown h3 {
+  @apply font-semibold tracking-tight;
+}
+.nb-markdown h1 {
+  @apply text-base;
+}
+.nb-markdown ul {
+  @apply list-disc pl-5;
+}
+.nb-markdown ol {
+  @apply list-decimal pl-5;
+}
+.nb-markdown li::marker {
+  @apply text-nb-muted;
+}
+.nb-markdown code {
+  @apply rounded-md bg-nb-surface px-1 py-px font-mono text-[0.82em];
+}
+.nb-markdown pre code {
+  @apply bg-transparent p-0;
+}
+.nb-markdown blockquote {
+  @apply border-l-2 border-nb-border pl-3 text-nb-muted;
+}
+/* Tables: a rounded frame, a tinted header, lines between rows only. */
+.nb-table-frame {
+  @apply overflow-x-auto rounded-lg border border-nb-border;
+}
+.nb-table {
+  @apply min-w-full border-collapse;
+}
+.nb-table th,
+.nb-table td {
+  @apply border-b border-nb-border px-3 py-1.5 text-left align-top;
+}
+.nb-table tr:last-child td {
+  @apply border-b-0;
+}
+.nb-table th {
+  @apply bg-nb-surface font-semibold;
+}
+
+/* Code blocks: a quiet framed surface, as in the Claude apps. */
+.nb-markdown pre {
+  @apply overflow-x-auto rounded-xl border border-nb-border bg-nb-surface/60 p-3 font-mono text-[12.5px] leading-relaxed;
+}

@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "Wren"
+  },
+  "extDescription": {
+    "message": "An AI agent that works in your browser, in a side panel beside the page"
+  },
+  "actionTitle": {
+    "message": "Open Wren"
+  },
+  "commandOpenPanel": {
+    "message": "Open the Wren panel"
+  },
+  "menuAskAboutSelection": {
+    "message": "Ask Wren about this"
+  }
+}

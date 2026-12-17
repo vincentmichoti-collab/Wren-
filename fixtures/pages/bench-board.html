@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bench board</title>
+    <style>
+      body { margin: 0; font: 14px system-ui; background: #222; color: #eee; }
+      bench-board { position: absolute; left: 40px; top: 60px; width: 480px; height: 480px; display: grid;
+        grid-template: repeat(8, 1fr) / repeat(8, 1fr); }
+      bench-board div { display: flex; align-items: center; justify-content: center; font-size: 34px; cursor: pointer; }
+      .l { background: #eed; color: #111; } .d { background: #b86; color: #111; } .sel { outline: 3px solid #39f; }
+      #status { position: absolute; left: 560px; top: 80px; }
+    </style>
+  </head>
+  <body>
+    <!-- A board drawn without controls (as on chess sites): squares are plain divs inside a custom element, so a
+         reader of roles sees no square. The computer answers 0.4-0.9 s after each move. -->
+    <h1 style="margin: 12px 40px; font-size: 18px">Bench board: you are White</h1>
+    <bench-board id="board"></bench-board>
+    <div id="status">Your turn</div>
+    <script>
+      const files = 'abcdefgh';
+      const start = { 1: '♖♘♗♕♔♗♘♖', 2: '♙♙♙♙♙♙♙♙', 7: '♟♟♟♟♟♟♟♟', 8: '♜♞♝♛♚♝♞♜' };
+      const board = document.getElementById('board');
+      const status = document.getElementById('status');
+      const at = {};
+      for (let rank = 8; rank >= 1; rank--)
+        for (let f = 0; f < 8; f++) {
+          const d = document.createElement('div');
+          const sq = files[f] + rank;
+          d.className = (f + rank) % 2 ? 'l' : 'd';
+          d.textContent = start[rank]?.[f] ?? '';
+          at[sq] = d;
+          board.appendChild(d);
+        }
+      let from = null;
+      let busy = false;
+      const black = [['e7', 'e5'], ['d7', 'd6'], ['g8', 'f6'], ['b8', 'c6'], ['f8', 'e7'], ['h7', 'h6']];
+      let reply = 0;
+      board.addEventListener('click', e => {
+        const sq = Object.keys(at).find(k => at[k] === e.target);
+        if (!sq || busy) return;
+        if (!from) {
+          if (!at[sq].textContent || !'♖♘♗♕♔♙'.includes(at[sq].textContent)) return;
+          from = sq;
+          at[sq].classList.add('sel');
+          return;
+        }
+        at[from].classList.remove('sel');
+        if (sq !== from) {
+          at[sq].textContent = at[from].textContent;
+          at[from].textContent = '';
+          status.textContent = `You played ${from}-${sq}. Waiting for the computer…`;
+          busy = true;
+          const [a, b] = black[reply++ % black.length];
+          setTimeout(() => {
+            at[b].textContent = at[a].textContent;
+            at[a].textContent = '';
+            status.textContent = `Computer played ${a}-${b}. Your turn`;
+            busy = false;
+          }, 400 + Math.random() * 500);
+        }
+        from = null;
+      });
+    </script>
+  </body>
+</html>
